@@ -24,6 +24,9 @@ export default function NotesScreen({ navigation }) {
   const [selectedNote, setSelectedNote] = useState(null);
   const [highlightText, setHighlightText] = useState('');
   const [highlightNote, setHighlightNote] = useState('');
+  const [showCompareModal, setShowCompareModal] = useState(false);
+  const [compareResults, setCompareResults] = useState([]);
+  const [comparing, setComparing] = useState(false);
 
   useEffect(() => {
     loadNotes();
@@ -90,6 +93,41 @@ export default function NotesScreen({ navigation }) {
     setSelectedNote(null);
   };
 
+  const openCompareModal = (note) => {
+    setSelectedNote(note);
+    setCompareResults([]);
+    setShowCompareModal(true);
+  };
+
+  const compareWithExistingNotes = async () => {
+    if (!selectedNote) return;
+    
+    setComparing(true);
+    try {
+      const response = await apiService.request('/notes/compare-with-existing', {
+        method: 'POST',
+        body: JSON.stringify({
+          content: selectedNote.content,
+          title: selectedNote.title,
+          limit: 5
+        })
+      });
+      
+      setCompareResults(response || []);
+    } catch (error) {
+      console.error('Error comparing notes:', error);
+      Alert.alert('Error', 'Failed to compare notes');
+    } finally {
+      setComparing(false);
+    }
+  };
+
+  const closeCompareModal = () => {
+    setShowCompareModal(false);
+    setSelectedNote(null);
+    setCompareResults([]);
+  };
+
   const renderNotesContent = () => {
     if (loading) {
       return (
@@ -119,7 +157,11 @@ export default function NotesScreen({ navigation }) {
         </TouchableOpacity>
 
         {notes.map((note) => (
-          <View key={note.id} style={styles.noteCard}>
+          <TouchableOpacity 
+            key={note.id} 
+            style={styles.noteCard}
+            onPress={() => navigation.navigate('NoteDetail', { noteId: note.id })}
+          >
             <View style={styles.noteHeader}>
               <Text style={styles.noteTitle}>{note.title}</Text>
               <Text style={styles.noteDate}>
@@ -153,8 +195,15 @@ export default function NotesScreen({ navigation }) {
             <View style={styles.noteFooter}>
               <Text style={styles.noteType}>{note.type || 'text'}</Text>
               <Text style={styles.noteSource}>{note.source || 'manual'}</Text>
+              <TouchableOpacity 
+                style={styles.compareButton}
+                onPress={() => openCompareModal(note)}
+              >
+                <Ionicons name="git-compare-outline" size={16} color={colors.primary} />
+                <Text style={styles.compareButtonText}>Compare</Text>
+              </TouchableOpacity>
             </View>
-          </View>
+          </TouchableOpacity>
         ))}
       </View>
     );
@@ -317,10 +366,88 @@ export default function NotesScreen({ navigation }) {
             </View>
           </View>
         </View>
-      </Modal>
-    </SafeAreaView>
-  );
-}
+              </Modal>
+
+        {/* Compare Modal */}
+        <Modal
+          visible={showCompareModal}
+          animationType="slide"
+          transparent={true}
+          onRequestClose={closeCompareModal}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Compare Notes</Text>
+                <TouchableOpacity onPress={closeCompareModal}>
+                  <Ionicons name="close" size={24} color={colors.textPrimary} />
+                </TouchableOpacity>
+              </View>
+
+              {selectedNote && (
+                <View style={styles.selectedNoteInfo}>
+                  <Text style={styles.selectedNoteTitle}>Comparing: {selectedNote.title}</Text>
+                  <Text style={styles.selectedNoteContent}>
+                    {selectedNote.content.substring(0, 100)}...
+                  </Text>
+                </View>
+              )}
+
+              {compareResults.length === 0 && !comparing && (
+                <TouchableOpacity 
+                  style={styles.compareButton}
+                  onPress={compareWithExistingNotes}
+                >
+                  <Text style={styles.compareButtonText}>Compare with Other Notes</Text>
+                </TouchableOpacity>
+              )}
+
+              {comparing && (
+                <View style={styles.loadingContainer}>
+                  <ActivityIndicator size="large" color={colors.primary} />
+                  <Text style={styles.loadingText}>Comparing notes...</Text>
+                </View>
+              )}
+
+              {compareResults.length > 0 && (
+                <ScrollView style={styles.compareResultsContainer}>
+                  <Text style={styles.compareResultsTitle}>Comparison Results:</Text>
+                  {compareResults.map((result, index) => (
+                    <View key={index} style={styles.compareResultCard}>
+                      <View style={styles.compareResultHeader}>
+                        <Text style={styles.compareResultTitle}>{result.noteTitle}</Text>
+                        <Text style={styles.similarityScore}>
+                          {result.similarityScore}% Similar
+                        </Text>
+                      </View>
+                      
+                      {result.similarities && result.similarities.length > 0 && (
+                        <View style={styles.similaritiesContainer}>
+                          <Text style={styles.similaritiesTitle}>Similarities:</Text>
+                          {result.similarities.map((similarity, idx) => (
+                            <Text key={idx} style={styles.similarityText}>• {similarity}</Text>
+                          ))}
+                        </View>
+                      )}
+                      
+                      {result.differences && result.differences.length > 0 && (
+                        <View style={styles.differencesContainer}>
+                          <Text style={styles.differencesTitle}>Differences:</Text>
+                          {result.differences.map((difference, idx) => (
+                            <Text key={idx} style={styles.differenceText}>• {difference}</Text>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  ))}
+                </ScrollView>
+              )}
+            </View>
+          </View>
+        </Modal>
+      </SafeAreaView>
+    );
+  }
 
 const styles = StyleSheet.create({
   container: {
@@ -758,5 +885,104 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
+  },
+  compareButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primary + '20',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  compareButtonText: {
+    fontSize: 12,
+    color: colors.primary,
+    marginLeft: 4,
+    fontWeight: '500',
+  },
+  selectedNoteInfo: {
+    backgroundColor: '#f8f9fa',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 20,
+  },
+  selectedNoteTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 8,
+  },
+  selectedNoteContent: {
+    fontSize: 14,
+    color: '#666',
+    lineHeight: 20,
+  },
+  compareResultsContainer: {
+    maxHeight: 400,
+  },
+  compareResultsTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 16,
+  },
+  compareResultCard: {
+    backgroundColor: '#f8f9fa',
+    padding: 16,
+    borderRadius: 8,
+    marginBottom: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.primary,
+  },
+  compareResultHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  compareResultTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+    flex: 1,
+  },
+  similarityScore: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: colors.primary,
+    backgroundColor: colors.primary + '20',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  similaritiesContainer: {
+    marginBottom: 12,
+  },
+  similaritiesTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#28a745',
+    marginBottom: 6,
+  },
+  similarityText: {
+    fontSize: 13,
+    color: '#666',
+    marginBottom: 4,
+    paddingLeft: 8,
+  },
+  differencesContainer: {
+    marginBottom: 8,
+  },
+  differencesTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#dc3545',
+    marginBottom: 6,
+  },
+  differenceText: {
+    fontSize: 13,
+    color: '#666',
+    marginBottom: 4,
+    paddingLeft: 8,
   },
 });

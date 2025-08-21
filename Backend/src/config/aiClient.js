@@ -3,8 +3,9 @@ const { ChatOpenAI } = require('@langchain/openai');
 const { PromptTemplate } = require('@langchain/core/prompts');
 const { StringOutputParser } = require('@langchain/core/output_parsers');
 
-// OpenAI API Key - Use environment variable for hosted deployment
-const openaiApiKey = process.env.OPENAI_API_KEY;
+// OpenAI API Key
+const openaiApiKey ='';
+
 if (!openaiApiKey) {
   console.warn('⚠️  Missing OpenAI API key - AI features will be disabled');
 } else {

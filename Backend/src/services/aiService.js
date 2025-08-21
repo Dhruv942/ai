@@ -31,6 +31,8 @@ class AIService {
         throw new Error('OpenAI API key not configured');
       }
       
+      console.log('🤖 Making OpenAI API call with model:', options.model || 'gpt-4o-mini');
+      
       const completion = await aiClient.chat.completions.create({
         model: options.model || 'gpt-4o-mini',
         messages: [
@@ -47,9 +49,16 @@ class AIService {
         max_tokens: options.maxTokens || 2000
       });
 
+      console.log('🤖 OpenAI API call successful');
       return completion.choices[0].message.content;
     } catch (error) {
       console.error('❌ OpenAI API Error:', error);
+      console.error('❌ Error details:', {
+        message: error.message,
+        status: error.status,
+        type: error.type,
+        code: error.code
+      });
       throw new Error(`OpenAI API Error: ${error.message}`);
     }
   }
@@ -182,6 +191,8 @@ Quiz Questions:`;
 
   // Generate mind map
   async generateMindMap(content) {
+    console.log('🤖 Starting mind map generation for content length:', content?.length || 0);
+    
     const prompt = `Create a mind map structure from the following content. Return it as a JSON object with "topic" and "subtopics" fields. Each subtopic must be an object with a "name" field and optional "children" array. Example structure:
 {
   "topic": "Main Topic",
@@ -204,14 +215,22 @@ Content: ${content}
 
 Mind Map:`;
 
+    console.log('🤖 Calling AI service...');
     const response = await this.generateWithAI(prompt, {
       systemPrompt: 'You are an expert at creating mind map structures. Return only valid JSON. Each subtopic must be an object with a "name" field.',
       temperature: 0.4
     });
 
+    console.log('🤖 AI response received, length:', response?.length || 0);
+    console.log('🤖 AI response preview:', response?.substring(0, 200) + '...');
+
     try {
       const cleanedResponse = this.cleanJsonResponse(response);
-      return JSON.parse(cleanedResponse);
+      console.log('🤖 Cleaned response preview:', cleanedResponse?.substring(0, 200) + '...');
+      
+      const parsed = JSON.parse(cleanedResponse);
+      console.log('🤖 Successfully parsed mind map with topic:', parsed.topic);
+      return parsed;
     } catch (error) {
       console.error('❌ Failed to parse mind map JSON:', error);
       console.error('❌ Raw response:', response);

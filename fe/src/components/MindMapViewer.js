@@ -161,83 +161,65 @@ export default function MindMapViewer({ noteId, onClose }) {
     );
   }
 
+  // Debug: Log the vis data
+  console.log('🧠 VisNetwork data:', visData);
+  console.log('🧠 Nodes count:', visData.nodes?.length || 0);
+  console.log('🧠 Edges count:', visData.edges?.length || 0);
+
   return (
     <View style={styles.container}>
+      {/* Debug info */}
+      <View style={styles.debugContainer}>
+        <Text style={styles.debugText}>🧠 MindMap Data:</Text>
+        <Text style={styles.debugText}>Topic: {mindMapData?.topic || 'No topic'}</Text>
+        <Text style={styles.debugText}>Subtopics: {mindMapData?.subtopics?.length || 0}</Text>
+        <Text style={styles.debugText}>Vis Nodes: {visData.nodes?.length || 0}</Text>
+        <Text style={styles.debugText}>Vis Edges: {visData.edges?.length || 0}</Text>
+      </View>
+
+      {/* Test with simple data first */}
       <VisNetwork
-        data={visData}
+        data={{
+          nodes: [
+            { id: 1, label: 'Test Node 1' },
+            { id: 2, label: 'Test Node 2' },
+            { id: 3, label: 'Test Node 3' }
+          ],
+          edges: [
+            { from: 1, to: 2 },
+            { from: 1, to: 3 }
+          ]
+        }}
         onLoad={() => setNetworkReady(true)}
         ref={visNetworkRef}
-        options={{
-                     nodes: {
-             shape: 'box',
-             size: 25,
-             font: {
-               size: 14,
-               color: '#333333',
-               face: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif',
-               strokeWidth: 0,
-               strokeColor: '#ffffff'
-             },
-             borderWidth: 2,
-             borderColor: '#4CAF50',
-             color: {
-               background: '#ffffff',
-               border: '#4CAF50',
-               highlight: {
-                 background: '#e8f5e8',
-                 border: '#4CAF50'
-               }
-             },
-             margin: 10,
-             shadow: {
-               enabled: true,
-               color: 'rgba(0,0,0,0.2)',
-               size: 5,
-               x: 2,
-               y: 2
-             }
-           },
-                     edges: {
-             color: {
-               color: '#4CAF50',
-               highlight: '#4CAF50',
-               hover: '#4CAF50'
-             },
-             width: 3,
-             smooth: {
-               type: 'straightCross',
-               roundness: 0
-             },
-             shadow: {
-               enabled: true,
-               color: 'rgba(0,0,0,0.2)',
-               size: 3,
-               x: 1,
-               y: 1
-             }
-           },
+                options={{
+          nodes: {
+            shape: 'box',
+            size: 30,
+            font: {
+              size: 16,
+              color: '#333333'
+            },
+            color: {
+              background: '#ffffff',
+              border: '#4CAF50'
+            },
+            borderWidth: 2
+          },
+          edges: {
+            color: '#4CAF50',
+            width: 2
+          },
           physics: {
             enabled: false
           },
           layout: {
             hierarchical: {
               direction: 'UD',
-              sortMethod: 'directed',
-              levelSeparation: 150,
-              nodeSpacing: 200,
-              treeSpacing: 200
+              levelSeparation: 100,
+              nodeSpacing: 150
             }
-          },
-                     interaction: {
-             hover: true,
-             tooltipDelay: 200,
-             zoomView: true,
-             dragView: true,
-             navigationButtons: true,
-             keyboard: true,
-             hideEdgesOnDrag: false,
-             hideEdgesOnZoom: false
-           }
+          }
         }}
       />
     </View>
@@ -306,5 +288,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textSecondary,
     textAlign: 'center',
+  },
+  debugContainer: {
+    backgroundColor: '#f0f0f0',
+    padding: 10,
+    margin: 10,
+    borderRadius: 5,
+  },
+  debugText: {
+    fontSize: 12,
+    color: '#333',
+    marginBottom: 2,
   },
 });

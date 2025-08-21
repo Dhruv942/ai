@@ -3,8 +3,8 @@ const { ChatOpenAI } = require('@langchain/openai');
 const { PromptTemplate } = require('@langchain/core/prompts');
 const { StringOutputParser } = require('@langchain/core/output_parsers');
 
-// OpenAI API Key
-const openaiApiKey ='';
+// OpenAI API Key - Use environment variable for hosted deployment
+const openaiApiKey = process.env.OPENAI_API_KEY || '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';
 
 if (!openaiApiKey) {
   console.warn('⚠️  Missing OpenAI API key - AI features will be disabled');

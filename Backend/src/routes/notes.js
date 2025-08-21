@@ -273,11 +273,20 @@ router.get('/:id/mindmap', async (req, res) => {
     }
 
     console.log('🤖 Generating mind map for note:', req.params.id);
+    console.log('🤖 Note content length:', note.content?.length || 0);
+    console.log('🤖 Note content preview:', note.content?.substring(0, 100) + '...');
+    
+    if (!note.content || note.content.trim().length === 0) {
+      return res.status(400).json({ error: 'Note content is empty' });
+    }
+
     const mindMap = await aiService.generateMindMap(note.content);
     
     res.json({ data: mindMap });
   } catch (error) {
     console.error('❌ Error in GET /notes/:id/mindmap:', error);
+    console.error('❌ Error message:', error.message);
+    console.error('❌ Error stack:', error.stack);
     res.status(500).json({ error: 'Failed to generate mind map' });
   }
 });

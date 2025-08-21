@@ -2,7 +2,7 @@
 // Matches the backend endpoints and data structure
 
 // Using IP address for mobile testing - replace with your computer's IP
-const API_BASE_URL = 'http://192.168.1.7:3000/api';
+const API_BASE_URL = 'https://notes-zxep.onrender.com/api';
 
 class ApiService {
   constructor() {

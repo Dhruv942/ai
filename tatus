@@ -1,0 +1,10 @@
+[33m5a959ae[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Merge branch 'main' of github.com:Dhruv942/notes
+[33me2a262f[m mi
+[33mfd4bb1f[m final
+[33md0532c4[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Update aiService.js 2
+[33mb8fad13[m Update aiService.js
+[33m1996327[m Update aiClient.js
+[33m9a95486[m remove .env from repo
+[33m88f05d7[m ch
+[33m72be2eb[m Remove hardcoded OpenAI API key for security reasons
+[33m66a7c32[m  commit
